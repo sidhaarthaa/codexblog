@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useAnimation, AnimatePresence } from "framer-motion";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const navItems = [
     {
@@ -74,14 +74,16 @@ const navItems = [
 // iOS 26 bounce animation on tap
 function TabItem({ item, isActive }: { item: typeof navItems[0]; isActive: boolean }) {
     const iconControls = useAnimation();
+    const [tapFxKey, setTapFxKey] = useState(0);
 
     const handleTap = useCallback(() => {
+        setTapFxKey((prev) => prev + 1);
         iconControls.start({
-            y: [0, -5, 1, 0],
-            scale: [1, 1.15, 0.95, 1],
+            y: [0, -7, 2, 0],
+            scale: [1, 1.18, 0.94, 1],
             transition: {
-                duration: 0.5,
-                times: [0, 0.25, 0.6, 1],
+                duration: 0.52,
+                times: [0, 0.22, 0.58, 1],
                 ease: "easeOut",
             },
         });
@@ -117,31 +119,76 @@ function TabItem({ item, isActive }: { item: typeof navItems[0]; isActive: boole
         >
             {/* Active pill — large, prominent, light gray/white oval */}
             {isActive && (
-                <motion.div
-                    layoutId="ios26-pill"
-                    className="absolute inset-[3px] rounded-full liquid-glass-pill"
-                    style={{
-                        background:
-                            "linear-gradient(180deg, rgba(255,255,255,0.64) 0%, rgba(255,255,255,0.36) 52%, rgba(223,233,255,0.28) 100%)",
-                        backdropFilter: "blur(22px) saturate(190%) brightness(1.03)",
-                        WebkitBackdropFilter: "blur(22px) saturate(190%) brightness(1.03)",
-                        border: "0.5px solid rgba(255,255,255,0.58)",
-                        boxShadow:
-                            "0 1px 4px rgba(0,0,0,0.05), " +
-                            "0 2px 10px rgba(59,130,246,0.08), " +
-                            "inset 0 1.1px 0 rgba(255,255,255,0.86), " +
-                            "inset 0 -0.5px 0 rgba(0,0,0,0.04)",
-                    }}
-                    transition={{
-                        type: "spring",
-                        stiffness: 500,
-                        damping: 32,
-                    }}
-                />
+                <>
+                    <motion.div
+                        layoutId="ios26-pill"
+                        className="absolute inset-[3px] rounded-full liquid-glass-pill"
+                        style={{
+                            background:
+                                "linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.18) 52%, rgba(223,233,255,0.14) 100%)",
+                            border: "0.5px solid rgba(255,255,255,0.40)",
+                            boxShadow:
+                                "0 2px 7px rgba(0,0,0,0.035), " +
+                                "0 2px 10px rgba(59,130,246,0.07), " +
+                                "inset 0 1px 0 rgba(255,255,255,0.66), " +
+                                "inset 0 -0.5px 0 rgba(0,0,0,0.03)",
+                        }}
+                        animate={{
+                            y: [0, -1.2, 0],
+                            scale: [1, 1.01, 1],
+                        }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 500,
+                            damping: 32,
+                            y: { duration: 2.8, repeat: Infinity, ease: "easeInOut" },
+                            scale: { duration: 2.8, repeat: Infinity, ease: "easeInOut" },
+                        }}
+                    />
+                    <motion.div
+                        aria-hidden
+                        className="absolute left-[24%] right-[24%] -top-[3px] h-[6px] rounded-full pointer-events-none z-10"
+                        style={{
+                            background:
+                                "linear-gradient(90deg, transparent 0%, rgba(188,222,255,0.36) 20%, rgba(255,255,255,0.82) 50%, rgba(188,222,255,0.36) 80%, transparent 100%)",
+                            filter: "blur(0.2px)",
+                        }}
+                        animate={{ opacity: [0.62, 1, 0.62], scaleX: [0.94, 1.06, 0.94] }}
+                        transition={{ duration: 0.42, ease: "easeOut" }}
+                    />
+                    <motion.div
+                        aria-hidden
+                        className="absolute left-[24%] right-[24%] -bottom-[3px] h-[6px] rounded-full pointer-events-none z-10"
+                        style={{
+                            background:
+                                "linear-gradient(90deg, transparent 0%, rgba(188,222,255,0.32) 20%, rgba(255,255,255,0.74) 50%, rgba(188,222,255,0.32) 80%, transparent 100%)",
+                            filter: "blur(0.24px)",
+                        }}
+                        animate={{ opacity: [0.5, 0.9, 0.5], scaleX: [0.95, 1.05, 0.95] }}
+                        transition={{ duration: 0.42, ease: "easeOut" }}
+                    />
+                </>
             )}
 
             {/* Icon with bounce */}
             <motion.div animate={iconControls} className="relative z-10">
+                <AnimatePresence>
+                    {tapFxKey > 0 && (
+                        <motion.span
+                            key={`tap-fx-${tapFxKey}`}
+                            className="absolute left-1/2 top-1/2 h-[30px] w-[30px] -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"
+                            style={{
+                                background:
+                                    "radial-gradient(circle, rgba(59,130,246,0.30) 0%, rgba(255,255,255,0.22) 48%, rgba(255,255,255,0) 82%)",
+                                filter: "blur(0.4px)",
+                            }}
+                            initial={{ opacity: 0, scale: 0.42 }}
+                            animate={{ opacity: [0, 0.9, 0], scale: [0.42, 1.2, 1.55] }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.5, ease: "easeOut" }}
+                        />
+                    )}
+                </AnimatePresence>
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                         key={isActive ? "filled" : "outline"}
@@ -187,21 +234,29 @@ export default function NavPills({ variant = "top" }: NavPillsProps) {
                         style={{
                             background:
                                 "linear-gradient(165deg, " +
-                                "rgba(255,255,255,0.56) 0%, " +
-                                "rgba(245,248,255,0.36) 34%, " +
-                                "rgba(226,237,255,0.32) 66%, " +
-                                "rgba(255,255,255,0.50) 100%)",
-                            backdropFilter: "blur(72px) saturate(190%) brightness(1.03)",
-                            WebkitBackdropFilter: "blur(72px) saturate(190%) brightness(1.03)",
-                            border: "0.5px solid rgba(255,255,255,0.52)",
+                                "rgba(255,255,255,0.30) 0%, " +
+                                "rgba(245,248,255,0.14) 34%, " +
+                                "rgba(226,237,255,0.11) 66%, " +
+                                "rgba(255,255,255,0.24) 100%)",
+                            backdropFilter: "blur(58px) saturate(170%) brightness(1.02)",
+                            WebkitBackdropFilter: "blur(58px) saturate(170%) brightness(1.02)",
+                            border: "0.5px solid rgba(255,255,255,0.34)",
                             boxShadow:
-                                "0 0 0 0.5px rgba(255,255,255,0.22), " +
-                                "0 8px 26px rgba(0,0,0,0.09), " +
-                                "0 2px 8px rgba(0,0,0,0.05), " +
-                                "inset 0 1.2px 0 rgba(255,255,255,0.62), " +
-                                "inset 0 -0.5px 0 rgba(0,0,0,0.05)",
+                                "0 0 0 0.5px rgba(255,255,255,0.12), " +
+                                "0 5px 18px rgba(0,0,0,0.055), " +
+                                "0 2px 6px rgba(0,0,0,0.028), " +
+                                "inset 0 1px 0 rgba(255,255,255,0.42), " +
+                                "inset 0 -0.5px 0 rgba(0,0,0,0.04)",
                         }}
                     >
+                        <div
+                            aria-hidden
+                            className="absolute inset-[1px] rounded-full pointer-events-none z-0"
+                            style={{
+                                background:
+                                    "linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 44%, rgba(255,255,255,0.12) 100%)",
+                            }}
+                        />
                         {/* Specular highlight — top edge refraction */}
                         <motion.div
                             aria-hidden
